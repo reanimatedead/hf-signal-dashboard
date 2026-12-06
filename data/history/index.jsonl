@@ -90,3 +90,4 @@
 {"date": "2026-12-04", "as_of_utc": "2026-12-04T08:47:55+00:00", "size_kb": 5.23, "risk_gate": "risk-on"}
 {"date": "2026-12-05", "as_of_utc": "2026-12-04T22:28:25+00:00", "size_kb": 5.24, "risk_gate": "risk-on"}
 {"date": "2026-12-06", "as_of_utc": "2026-12-05T22:17:08+00:00", "size_kb": 5.23, "risk_gate": "risk-on"}
+{"date": "2026-12-07", "as_of_utc": "2026-12-06T23:51:20+00:00", "size_kb": 5.24, "risk_gate": "risk-on"}
