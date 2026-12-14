@@ -573,10 +573,23 @@
    "removed": [
     "KVUE"
    ]
+  },
+  {
+   "date": "2026-12-14",
+   "name": "sp500",
+   "count": 503,
+   "added": [
+    "RKT",
+    "SN"
+   ],
+   "removed": [
+    "AES",
+    "TECH"
+   ]
   }
  ],
  "last_run": {
-  "date": "2026-12-06",
+  "date": "2026-12-14",
   "results": {
    "nikkei225": {
     "status": "kept",
