@@ -589,7 +589,7 @@
   }
  ],
  "last_run": {
-  "date": "2026-12-14",
+  "date": "2026-12-20",
   "results": {
    "nikkei225": {
     "status": "kept",
@@ -599,9 +599,10 @@
     "check": "nikkei225: 225 件（想定 225 ±5%）"
    },
    "nasdaq100": {
-    "status": "updated",
+    "status": "kept",
     "count": 101,
-    "source": "nasdaq_api",
+    "source": "file",
+    "reason": "取得失敗 ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read time",
     "check": "nasdaq100: 101 件（想定 100 ±5%）"
    },
    "sp500": {
@@ -617,6 +618,8 @@
     "check": "dow30: 30 件（想定 30 ±5%）"
    }
   },
-  "bad": []
+  "bad": [
+   "nasdaq100"
+  ]
  }
 }
