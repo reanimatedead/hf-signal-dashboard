@@ -112,10 +112,14 @@ def check_locks(repo):
                 bad.append(f"npm(integrity なし):{name}")
     ul = os.path.join(repo, "uv.lock")
     if os.path.exists(ul):
-        for m in re.finditer(r'(?:registry|url) = "([^"]+)"', open(ul, encoding="utf-8").read()):
+        text = open(ul, encoding="utf-8").read()
+        for m in re.finditer(r'(?:registry|url) = "([^"]+)"', text):
             u = m.group(1)
             if not (u.startswith("https://pypi.org/") or u.startswith("https://files.pythonhosted.org/")):
                 bad.append(f"uv:{u[:60]}")
+        # git から直接入れる依存は、公式の配布元ではない（どのリポでも止める）
+        for m in re.finditer(r'\bgit = "([^"]+)"', text):
+            bad.append(f"uv(git):{m.group(1)[:60]}")
     if bad:
         return False, "公式でない取得元: " + ", ".join(sorted(set(bad))[:6])
     return True, "lockfile の取得元は registry.npmjs.org と pypi.org だけ"

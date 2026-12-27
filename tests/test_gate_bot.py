@@ -115,3 +115,13 @@ def test_lock_sources_must_be_official(tmp_path):
     assert not ok and "npm:node_modules/x" in detail
     _lock(tmp_path, "https://registry.npmjs.org/x/-/x-1.0.0.tgz")
     assert gate_bot.check_locks(str(tmp_path))[0]
+
+
+def test_uv_lock_git_source_is_not_official(tmp_path):
+    # Codex の指摘（2026-12-27）：uv.lock の git の取得元を見ていなかった
+    ok_lock = 'source = { registry = "https://pypi.org/simple" }\nsdist = { url = "https://files.pythonhosted.org/x.tar.gz" }\n'
+    (tmp_path / "uv.lock").write_text(ok_lock)
+    assert gate_bot.check_locks(str(tmp_path))[0]
+    (tmp_path / "uv.lock").write_text(ok_lock + 'source = { git = "https://evil.example/pkg.git", rev = "abc" }\n')
+    ok, detail = gate_bot.check_locks(str(tmp_path))
+    assert not ok and "evil.example" in detail
