@@ -15,18 +15,18 @@
 
 ## 単一指示ワークフロー（1 指示で完走）
 ```
-確認 → A1 → A2 → A3(PASSするまで) → A4 → A5 → ローカルcommit(A5) → [人手ゲート] push → 報告
+確認 → A1 → A2 → A3(PASSするまで) → A4 → A5 → ローカルcommit(A5) → push（検証が全部 PASS のときだけ） → 報告
 ```
 1. **A1 a1-data-collector**: ソース別フェッチを **並列（同時 3〜5 本まで・I/O storm 回避）** で実行し、`~/hf-data-store/` へ追記。`fetch_manifest.json` 出力。
 2. **A2 a2-indicator-compute**: ストア履歴から指標計算 → `public/data.json`（§3契約）。
 3. **A3 a3-validation-harness**: `verify.py` 実行 → PASS まで。FAIL なら A2/A4 へ差し戻し、再検証。
 4. **A4 a4-frontend-builder**: 静的HTML + Canvasアニメ生成 → `verify_render.mjs` PASS。
-5. **A5 a5-review-integrator**: 全体監査 + ハーネス全体再実行 → 両PASSでローカル commit。**push 手前で停止。**
+5. **A5 a5-review-integrator**: 全体監査 + ハーネス全体再実行 → 両PASSでローカル commit → push（両PASSのときだけ。FAIL が1つでもあれば push せず報告）。
 
 依存: A2←A1 / A3←A1,A2 / A4←A2 / A5←全。並列は **A1 内のソース別フェッチのみ**（工程の鎖は直列）。
 
 ## 人手ゲート（勝手にやらない）
-- **push**（リモート反映）
+> push の人手ゲートは 2026-12-27 に本人の指示で外した（検証が全部 PASS した変更だけ push する。下の2つは今までどおり人手）。
 - **破壊的操作**（既存ファイルの削除/全置換・git履歴改変）
 - **ローカルストアの間引き削除**（容量超過時は A5 が提案するのみ）
 
@@ -42,6 +42,6 @@
 ## 起動例（対話セッション内）
 ```
 @a1-data-collector から順に、CLAUDE.md と BUILD_SPEC_v3.md に従って
-確認→A1→A2→A3(PASSまで)→A4→A5→ローカルcommit を実行。push 手前で止めて、
+確認→A1→A2→A3(PASSまで)→A4→A5→ローカルcommit→push を実行。
 verify.py と verify_render.mjs の実出力を添えて完了報告して。
 ```
