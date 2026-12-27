@@ -1,5 +1,5 @@
 // verify_render.mjs — v4.1 rendering harness
-//   - 8 tabs present (rates_vol / pos_val / moneyflow 含む)
+//   - 13 tabs present (survival … moneyflow / verify / about。集合は test_index_html_contract.py と同じ)
 //   - 背景 canvas (#bg-fx) が body 直下・pointer-events:none・aria-hidden
 //   - お金の流れタブで 3 地域 canvas が描画され、借金カウンタが値表示
 //   - 既存の検索/ウォッチリスト/CSV/Dark-Light/SVGチャートに回帰なし
@@ -286,8 +286,10 @@ try {
   });
 
   const failed = [];
-  if (init.tabCount !== 10) failed.push(`expected 10 tabs, got ${init.tabCount}`);
-  const want = ["survival","nikkei225","dow30","nasdaq100","sp500","fx","rates_vol","pos_val","relations","moneyflow"];
+  // 13 タブ（tests/test_index_html_contract.py の test_exactly_thirteen_main_tabs と同じ集合。
+  // 2026-11 に verify・about・etf を足した分をここにも反映。並びは docs/index.html の順）。
+  if (init.tabCount !== 13) failed.push(`expected 13 tabs, got ${init.tabCount}`);
+  const want = ["survival","nikkei225","dow30","nasdaq100","sp500","etf","fx","rates_vol","pos_val","relations","moneyflow","verify","about"];
   if (init.tabIds.join(",") !== want.join(","))
     failed.push(`tab order mismatch: ${init.tabIds.join(",")}`);
   if (!init.bgPresent) failed.push("#bg-fx canvas missing");

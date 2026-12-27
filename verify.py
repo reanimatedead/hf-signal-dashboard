@@ -397,10 +397,14 @@ except Exception as e:
 # macro.json (上の Gate-2〜10) とは独立に docs/data.json を直接読む。
 # =============================================================================
 
+# pipeline/build_corr.py の MATRIX_LABELS と同じ並び（DATA_CONTRACT: SX5E・EU10Y を足して 10x10 → 12x12）。
 CORR_LABELS_EXPECTED = [
-    "N225", "SPX", "US5Y", "US10Y", "US30Y",
-    "JGB5Y", "JGB10Y", "JGB30Y", "USDJPY", "US-JP10Yspread",
+    "N225", "SPX", "SX5E", "US5Y", "US10Y", "US30Y",
+    "JGB5Y", "JGB10Y", "JGB30Y", "EU10Y", "USDJPY", "US-JP10Yspread",
 ]
+# pipeline/build_corr.py の SINK_METRICS_NOTE。表示の文は data.json に入れず、画面側が鍵から出す
+# （tests/test_payload_no_display_text.py）。以前の英文そのもの（"visual effect" を含む）も通す。
+SINK_NOTE_KEY = "sink_metrics_visual_effect_note"
 CORR_REQUIRED_KEYS = [
     "as_of", "window", "n_obs", "matrix_60d", "matrix_20d",
     "labels", "key_pairs", "data_status", "lag_days", "sources",
@@ -696,7 +700,7 @@ try:
             if blk.get("label_type") != "weekly_change":
                 problems.append(f"{region}.sink_metrics.label_type != weekly_change")
             note = blk.get("note", "")
-            if "visual effect" not in note:
+            if note != SINK_NOTE_KEY and "visual effect" not in note:
                 problems.append(f"{region}.sink_metrics.note missing 'visual effect'")
             for sink in ("stocks", "gold", "crypto", "cash"):
                 s = blk.get(sink)
