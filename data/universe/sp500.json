@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-20",
+ "as_of": "2026-12-27",
  "source": "wikipedia/datahub",
  "count": 503,
  "members": {
@@ -43,7 +43,6 @@
   "APO": "Apollo Global Management",
   "APP": "AppLovin",
   "APTV": "Aptiv",
-  "ARE": "Alexandria Real Estate Equities",
   "ARES": "Ares Management",
   "ATO": "Atmos Energy",
   "AVGO": "Broadcom",
@@ -285,6 +284,7 @@
   "LITE": "Lumentum",
   "LLY": "Lilly (Eli)",
   "LMT": "Lockheed Martin",
+  "LNG": "Cheniere Energy",
   "LNT": "Alliant Energy",
   "LOW": "Lowe's",
   "LRCX": "Lam Research",
@@ -311,7 +311,6 @@
   "MMM": "3M",
   "MNST": "Monster Beverage",
   "MO": "Altria",
-  "MOS": "Mosaic Company (The)",
   "MPC": "Marathon Petroleum",
   "MPWR": "Monolithic Power Systems",
   "MRK": "Merck & Co.",
@@ -395,6 +394,7 @@
   "RKT": "Rocket Companies",
   "RL": "Ralph Lauren Corporation",
   "RMD": "ResMed",
+  "ROIV": "Roivant Sciences",
   "ROK": "Rockwell Automation",
   "ROL": "Rollins, Inc.",
   "ROP": "Roper Technologies",

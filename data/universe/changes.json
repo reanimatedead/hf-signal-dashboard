@@ -586,10 +586,23 @@
     "AES",
     "TECH"
    ]
+  },
+  {
+   "date": "2026-12-27",
+   "name": "sp500",
+   "count": 503,
+   "added": [
+    "LNG",
+    "ROIV"
+   ],
+   "removed": [
+    "ARE",
+    "MOS"
+   ]
   }
  ],
  "last_run": {
-  "date": "2026-12-20",
+  "date": "2026-12-27",
   "results": {
    "nikkei225": {
     "status": "kept",
