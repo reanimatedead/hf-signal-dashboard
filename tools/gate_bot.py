@@ -11,7 +11,8 @@
 
 検査：
   history    base が head の祖先（履歴の書き換えが無い）
-  guards     検査役そのもの（verify.py・verify_render.mjs・tools/gate_bot.py・tests/・CI の設定）を消す変更が無い
+  guards     検査役そのもの（verify.py・verify_render.mjs・tools/gate_bot.py・tests/・.github/workflows/）を
+             消す・別名に変える変更が無い
   deletions  消したファイルの一覧（git に残るので戻せる。数と名前を報告するだけ）
   secrets    gitleaks（base..head）
   locks      lockfile の取得元が公式（registry.npmjs.org・pypi.org）だけ
@@ -31,11 +32,12 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 検査役そのもの。これを消す変更は止める（検査を外して通す、を防ぐ）。
-GUARD_FILES = ("verify.py", "verify_render.mjs", "tools/gate_bot.py", ".github/workflows/ci.yml", "tests/conftest.py")
-GUARD_DIRS = ("tests/",)
+GUARD_FILES = ("verify.py", "verify_render.mjs", "tools/gate_bot.py")
+GUARD_DIRS = ("tests/", ".github/workflows/")
 # uv audit の今の残り（soupsieve 2.10：Python 3.11.5 未満のときだけ入る版・修正版は 3.11.5 以上が要る）。増えたら FAIL。
 KNOWN_UV_AUDIT = 3
 MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -66,7 +68,8 @@ def check_history(repo, base, head):
 
 
 def deleted_files(repo, base, head):
-    rc, out = run(["git", "-C", repo, "diff", "--name-only", "--diff-filter=D", f"{base}..{head}"])
+    # --no-renames：別名に変えた物も「元の名前を消した」として数える（名前を変えて検査役を外す、を防ぐ）
+    rc, out = run(["git", "-C", repo, "diff", "--name-only", "--no-renames", "--diff-filter=D", f"{base}..{head}"])
     return [ln for ln in out.splitlines() if ln.strip()] if rc == 0 else None
 
 
@@ -228,14 +231,17 @@ def ai_review(repo, base, head, which):
         return None
     if not shutil.which("codex"):
         return "Codex CLI が無い（AI の点検は未実施）"
-    rc, out = run(
-        ["codex", "exec", "-s", "read-only", "--ephemeral", "-C", repo, AI_PROMPT.format(base=base, head=head)],
-        cwd=repo,
-        timeout=600,
-    )
-    if rc != 0:
-        return f"Codex が動かなかった（AI の点検は未実施）: {last_line(out)}"
-    return out.strip()[-4000:]
+    fd, last = tempfile.mkstemp(prefix="gate-bot-ai-", suffix=".txt")
+    os.close(fd)
+    try:
+        cmd = ["codex", "exec", "-s", "read-only", "--ephemeral", "-C", repo, "-o", last]
+        rc, out = run([*cmd, AI_PROMPT.format(base=base, head=head)], cwd=repo, timeout=600)
+        if rc != 0:
+            return f"Codex が動かなかった（AI の点検は未実施）: {last_line(out)}"
+        text = open(last, encoding="utf-8").read().strip()
+        return text or "Codex の返事が空（AI の点検は未実施）"
+    finally:
+        os.remove(last)
 
 
 def main(argv=None):

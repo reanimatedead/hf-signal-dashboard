@@ -28,7 +28,7 @@
 ## 関門のボット（人手ゲートは無し）
 > 人手ゲート（push・破壊的操作・ローカルストアの間引き）は 2026-12-27 に本人の指示で全部外した。人の確認の代わりに、機械の検査で止める。
 - push・マージの前に **`python3 tools/gate_bot.py --live --ai codex`** を通す。FAIL が 1 つでもあれば push しない（動かせなかった検査も FAIL）。
-- ボットが止める物：履歴の書き換え／検査役（verify.py・verify_render.mjs・tests/・CI の設定・ボット自身）を消す変更／秘密の文字列／公式でない取得元／lint・テスト・verify の失敗／npm audit の high・critical。
+- ボットが止める物：履歴の書き換え／検査役（verify.py・verify_render.mjs・tests/・.github/workflows/・ボット自身）を消す・別名に変える変更／秘密の文字列／公式でない取得元／lint・テスト・verify の失敗／npm audit の high・critical。
 - 消したファイルは一覧で報告する（git に残るので戻せる）。別の会社の AI（Codex）の指摘は並べるだけで、合否には使わない。
 - ローカルストア（`~/hf-data-store/`）は git の外で、消すと戻せない。間引く前に、消す範囲が別の場所に控えてあることを機械で確かめて記録し、確かめられなければ消さない。
 

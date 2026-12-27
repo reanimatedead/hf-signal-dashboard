@@ -66,6 +66,27 @@ def test_deleting_a_guard_is_stopped(repo, victim):
     assert not ok and victim in detail
 
 
+def test_renaming_a_guard_away_is_stopped(repo):
+    # Codex の指摘（2026-12-27）：消すのではなく別名に変えると、--diff-filter=D だけでは見えない
+    git(repo, "mv", "verify.py", "verify_old.py")
+    commit(repo, "rename a guard")
+    ok, detail = gate_bot.check_guards(str(repo), "base", "HEAD")
+    assert not ok and "verify.py" in detail
+
+
+def test_deleting_any_workflow_is_stopped(repo):
+    # Codex の指摘（2026-12-27）：守るのは ci.yml だけでなく .github/workflows/ の全部
+    wf = repo / ".github" / "workflows"
+    wf.mkdir(parents=True)
+    (wf / "collect.yml").write_text("name: collect\n")
+    commit(repo, "add workflow")
+    git(repo, "tag", "base2")
+    (wf / "collect.yml").unlink()
+    commit(repo, "delete workflow")
+    ok, detail = gate_bot.check_guards(str(repo), "base2", "HEAD")
+    assert not ok and "collect.yml" in detail
+
+
 def test_rewritten_history_is_stopped(repo):
     git(repo, "checkout", "-q", "--orphan", "other")
     (repo / "notes.txt").write_text("rewritten\n")
